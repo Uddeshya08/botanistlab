@@ -74,10 +74,13 @@ services:
         - "traefik.http.routers.jd-backend.tls.certresolver=letsencrypt"
         - "traefik.http.services.jd-backend.loadbalancer.server.port=9000"
         - "traefik.docker.network=traefik-public"
+        # Apply to every response on app.jardinbotanica.com, including admin HTML,
+        # API responses, redirects and errors. This does not block API traffic.
+        - "traefik.http.middlewares.jd-backend-noindex.headers.customresponseheaders.X-Robots-Tag=noindex"
         # redirection middleware
         - "traefik.http.middlewares.redirect-to-app.redirectregex.regex=^https://app.jardinbotanica.com/?$$"
         - "traefik.http.middlewares.redirect-to-app.redirectregex.replacement=https://app.jardinbotanica.com/app"
-        - "traefik.http.routers.jd-backend.middlewares=redirect-to-app"
+        - "traefik.http.routers.jd-backend.middlewares=jd-backend-noindex,redirect-to-app"
       replicas: 1
       resources:
         limits:
