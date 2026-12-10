@@ -56,15 +56,34 @@ describe("Delhivery fulfillment sync", () => {
     const query = jest.fn(async ({ entity }) => ({
       data: entity === "order_fulfillment" ? [{ order_id: "order_test" }] : [fulfillment],
     }));
+    const logger = { error: jest.fn(), warn: jest.fn(), info: jest.fn() };
     const services = {
       [ContainerRegistrationKeys.QUERY]: { graph: query },
-      [ContainerRegistrationKeys.LOGGER]: { error: jest.fn(), warn: jest.fn() },
+      [ContainerRegistrationKeys.LOGGER]: logger,
       [Modules.FULFILLMENT]: { retrieveFulfillment: async () => fulfillment, updateFulfillment: update },
       [Modules.LOCKING]: { execute: async (_key: string, callback: () => Promise<void>) => callback() },
     };
     const container = { resolve: (key: keyof typeof services) => services[key] } as unknown as MedusaContainer;
-    return { container, fulfillment, order, ship, deliver, update, track, query };
+    return { container, fulfillment, order, ship, deliver, update, track, query, logger };
   }
+
+  it("reports a missing token on an enabled job without querying shipments", async () => {
+    const fixture = setup("Delivered", "DL");
+    delete process.env.DELHIVERY_API_TOKEN;
+    await syncDelhiveryTracking(fixture.container);
+    expect(fixture.query).not.toHaveBeenCalled();
+    expect(fixture.logger.warn).toHaveBeenCalledWith(
+      "Delhivery tracking sync skipped: DELHIVERY_API_TOKEN is missing"
+    );
+  });
+
+  it("reports unusable carrier scans separately from successful updates", async () => {
+    const fixture = setup("Delivered", "DL");
+    fixture.track.mockResolvedValueOnce({ ShipmentData: [] });
+    await syncDelhiveryTracking(fixture.container);
+    expect(fixture.deliver).not.toHaveBeenCalled();
+    expect(fixture.logger.info).toHaveBeenCalledWith(expect.stringContaining("1 without a usable scan, 0 failed"));
+  });
 
   it("maps forward scans and rejects a mismatched waybill", () => {
     expect(getDelhiveryTracking(carrierResponse("Manifested", "UD"), waybill)).toMatchObject({

@@ -7,6 +7,7 @@ import type { DelhiveryTracking } from "../utils/delhivery-tracking";
 
 const batchSize = 25;
 const concurrency = 4;
+type SyncOutcome = "updated" | "unchanged" | "skipped" | "noScan";
 let cursor: string | undefined;
 let running = false;
 
@@ -14,21 +15,25 @@ function previousScan(fulfillment: Pick<FulfillmentDTO, "metadata">): DelhiveryT
   return fulfillment.metadata?.delhivery_tracking as DelhiveryTracking | undefined;
 }
 
-async function syncFulfillment(container: MedusaContainer, candidate: FulfillmentDTO, client: DelhiveryApiClient) {
+async function syncFulfillment(
+  container: MedusaContainer,
+  candidate: FulfillmentDTO,
+  client: DelhiveryApiClient
+): Promise<SyncOutcome> {
   const waybill = String(candidate.data?.waybill ?? "");
   const lastScan = previousScan(candidate);
-  if (!/^\d{1,32}$/.test(waybill) || (lastScan?.terminal && !lastScan.delivered)) return;
+  if (!/^\d{1,32}$/.test(waybill) || (lastScan?.terminal && !lastScan.delivered)) return "skipped";
   const scan = getDelhiveryTracking(await client.trackShipment(waybill, 8000), waybill);
-  if (!scan) return;
+  if (!scan) return "noScan";
 
   const locking = container.resolve(Modules.LOCKING);
-  await locking.execute(`delhivery-tracking:${candidate.id}`, async () => {
+  return locking.execute(`delhivery-tracking:${candidate.id}`, async (): Promise<SyncOutcome> => {
     const service = container.resolve(Modules.FULFILLMENT);
     const current = await service.retrieveFulfillment(candidate.id, { relations: ["items", "labels"] });
-    if (current.canceled_at || current.delivered_at || String(current.data?.waybill ?? "") !== waybill) return;
+    if (current.canceled_at || current.delivered_at || String(current.data?.waybill ?? "") !== waybill) return "skipped";
     const previous = previousScan(current);
-    if (previous?.scannedAt && previous.scannedAt > scan.scannedAt) return;
-    if (previous?.terminal && !previous.delivered) return;
+    if (previous?.scannedAt && previous.scannedAt > scan.scannedAt) return "unchanged";
+    if (previous?.terminal && !previous.delivered) return "skipped";
 
     let orderId: string | undefined;
     if ((scan.shipped && !current.shipped_at) || scan.delivered) {
@@ -39,9 +44,14 @@ async function syncFulfillment(container: MedusaContainer, candidate: Fulfillmen
         filters: { fulfillment_id: current.id },
       });
       orderId = links[0]?.order_id;
-      if (!orderId) return;
+      if (!orderId) {
+        container.resolve(ContainerRegistrationKeys.LOGGER)
+          .warn(`Delhivery tracking found no Medusa order link for fulfillment ${candidate.id}`);
+        return "skipped";
+      }
     }
 
+    let updated = false;
     if (scan.shipped && !current.shipped_at && orderId) {
       // Core workflow derives kit quantities from the stored fulfillment items.
       const items = new Map<string, FulfillmentDTO["items"][number]>();
@@ -58,6 +68,7 @@ async function syncFulfillment(container: MedusaContainer, candidate: Fulfillmen
           no_notification: true,
         },
       });
+      updated = true;
     }
 
     if (previous?.scannedAt !== scan.scannedAt || previous?.status !== scan.status || previous?.stage !== scan.stage ||
@@ -65,20 +76,27 @@ async function syncFulfillment(container: MedusaContainer, candidate: Fulfillmen
       await service.updateFulfillment(current.id, {
         metadata: { ...current.metadata, delhivery_tracking: scan },
       });
+      updated = true;
     }
 
     if (scan.delivered && orderId) {
       await markOrderFulfillmentAsDeliveredWorkflow(container).run({
         input: { orderId, fulfillmentId: current.id },
       });
+      updated = true;
     }
+    return updated ? "updated" : "unchanged";
   });
 }
 
 export default async function syncDelhiveryTracking(container: MedusaContainer): Promise<void> {
-  if (running || process.env.DELHIVERY_TRACKING_SYNC_ENABLED !== "true" || !process.env.DELHIVERY_API_TOKEN?.trim()) return;
-  running = true;
+  if (running || process.env.DELHIVERY_TRACKING_SYNC_ENABLED !== "true") return;
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER);
+  if (!process.env.DELHIVERY_API_TOKEN?.trim()) {
+    logger.warn("Delhivery tracking sync skipped: DELHIVERY_API_TOKEN is missing");
+    return;
+  }
+  running = true;
   try {
     const query = container.resolve(ContainerRegistrationKeys.QUERY);
     const { data } = await query.graph({
@@ -95,16 +113,20 @@ export default async function syncDelhiveryTracking(container: MedusaContainer):
     });
     const candidates = data as FulfillmentDTO[];
     const client = new DelhiveryApiClient();
+    const counts = { updated: 0, unchanged: 0, skipped: 0, noScan: 0, failed: 0 };
     for (let i = 0; i < candidates.length; i += concurrency) {
       await Promise.all(candidates.slice(i, i + concurrency).map(async (candidate) => {
         try {
-          await syncFulfillment(container, candidate, client);
+          const outcome = await syncFulfillment(container, candidate, client);
+          counts[outcome]++;
         } catch {
+          counts.failed++;
           logger.warn(`Delhivery tracking sync failed for fulfillment ${candidate.id}; will retry in a later cycle`);
         }
       }));
     }
     cursor = candidates.length === batchSize ? candidates.at(-1)?.id : undefined;
+    logger.info(`Delhivery tracking sync completed: ${candidates.length} checked, ${counts.updated} updated, ${counts.unchanged} unchanged, ${counts.skipped} skipped, ${counts.noScan} without a usable scan, ${counts.failed} failed`);
   } catch {
     logger.error("Delhivery tracking job could not load fulfillments");
   } finally {
