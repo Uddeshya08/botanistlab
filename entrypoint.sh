@@ -22,5 +22,8 @@ if [ "$#" -gt 0 ]; then
   exec "$@"
 fi
 
+# Apply the review plugin schema without running other migrations or scripts.
+node src/scripts/migrate-product-reviews.js
+
 # Run Medusa start command
 exec node node_modules/@medusajs/cli/cli.js start

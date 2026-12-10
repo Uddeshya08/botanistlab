@@ -54,6 +54,8 @@ services:
       # Create this external secret before deploying the paired-event relay.
       - META_CAPI_RELAY_SECRET
     environment:
+      PRODUCT_REVIEW_INVITATIONS_ENABLED: "true"
+      PRODUCT_REVIEWS_PUBLIC_ORIGIN: "https://app.jardinbotanica.com"
       META_CAPI_ENABLED: "true"
       META_CAPI_BROWSER_EVENTS_ENABLED: "true"
       META_CAPI_COD_PURCHASE: "order_placed"

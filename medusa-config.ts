@@ -81,6 +81,10 @@ module.exports = defineConfig({
   plugins: [
     "medusa-plugin-razorpay-v2",
     {
+      resolve: "@lambdacurry/medusa-product-reviews",
+      options: { defaultReviewStatus: "pending" },
+    },
+    {
       resolve: `medusa-plugin-contentful`,
       options: {
         space_id: process.env.CONTENTFUL_SPACE_ID,

@@ -2857,6 +2857,47 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@lambdacurry/medusa-plugins-sdk@npm:0.0.5":
+  version: 0.0.5
+  resolution: "@lambdacurry/medusa-plugins-sdk@npm:0.0.5"
+  dependencies:
+    "@medusajs/js-sdk": "npm:^2.5.0"
+    "@types/express": "npm:^5.0.0"
+    "@types/multer": "npm:^1.4.12"
+    form-data: "npm:^4.0.2"
+  checksum: 10c0/988f9214b4f230f9ed2e843d5ad003097241a9709ad2c34fb773e9201b335e8a4cec620f9e78989f0e7174caa319ad0286c9b92e76c54292e0322716cad6e1e1
+  languageName: node
+  linkType: hard
+
+"@lambdacurry/medusa-product-reviews@npm:1.3.0":
+  version: 1.3.0
+  resolution: "@lambdacurry/medusa-product-reviews@npm:1.3.0"
+  dependencies:
+    "@hookform/resolvers": "npm:3.4.2"
+    "@lambdacurry/medusa-plugins-sdk": "npm:0.0.5"
+    "@medusajs/js-sdk": "npm:^2.7.0"
+    "@medusajs/workflows-sdk": "npm:^2.7.0"
+    luxon: "npm:^3.5.0"
+    zod: "npm:3.22.4"
+  peerDependencies:
+    "@medusajs/admin-sdk": ^2.7.0
+    "@medusajs/cli": ^2.7.0
+    "@medusajs/framework": ^2.7.0
+    "@medusajs/icons": ^2.7.0
+    "@medusajs/medusa": ^2.7.0
+    "@medusajs/test-utils": ^2.7.0
+    "@medusajs/ui": 4.0.3
+    "@mikro-orm/cli": 6.4.3
+    "@mikro-orm/core": 6.4.3
+    "@mikro-orm/knex": 6.4.3
+    "@mikro-orm/migrations": 6.4.3
+    "@mikro-orm/postgresql": 6.4.3
+    awilix: ^8.0.1
+    pg: ^8.13.0
+  checksum: 10c0/3fd34147a53d527b8cbc77577592cae0662d16a1fa464def3b6618e69721f988e6c67e93391a498f22b2e706bab98d2504b427692ad9b14c973ffb3d259e1ee5
+  languageName: node
+  linkType: hard
+
 "@medusajs/admin-bundler@npm:2.8.8":
   version: 2.8.8
   resolution: "@medusajs/admin-bundler@npm:2.8.8"
@@ -8866,6 +8907,29 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/express-serve-static-core@npm:^5.0.0":
+  version: 5.1.4
+  resolution: "@types/express-serve-static-core@npm:5.1.4"
+  dependencies:
+    "@types/node": "npm:*"
+    "@types/qs": "npm:*"
+    "@types/range-parser": "npm:*"
+    "@types/send": "npm:*"
+  checksum: 10c0/cdcf4e079d4fc9944179e58c1b008072726c229a433aa4b6c8c066aa2ede81fe846db44df17d1a246ef9e54f6f78bef6551cf522384a5632f8a7bce7fabd77cd
+  languageName: node
+  linkType: hard
+
+"@types/express@npm:*, @types/express@npm:^5.0.0":
+  version: 5.0.6
+  resolution: "@types/express@npm:5.0.6"
+  dependencies:
+    "@types/body-parser": "npm:*"
+    "@types/express-serve-static-core": "npm:^5.0.0"
+    "@types/serve-static": "npm:^2"
+  checksum: 10c0/f1071e3389a955d4f9a38aae38634121c7cd9b3171ba4201ec9b56bd534aba07866839d278adc0dda05b942b05a901a02fd174201c3b1f70ce22b10b6c68f24b
+  languageName: node
+  linkType: hard
+
 "@types/express@npm:^4.17.17":
   version: 4.17.21
   resolution: "@types/express@npm:4.17.21"
@@ -8933,6 +8997,15 @@ __metadata:
   version: 1.3.5
   resolution: "@types/mime@npm:1.3.5"
   checksum: 10c0/c2ee31cd9b993804df33a694d5aa3fa536511a49f2e06eeab0b484fef59b4483777dbb9e42a4198a0809ffbf698081fdbca1e5c2218b82b91603dfab10a10fbc
+  languageName: node
+  linkType: hard
+
+"@types/multer@npm:^1.4.12":
+  version: 1.4.13
+  resolution: "@types/multer@npm:1.4.13"
+  dependencies:
+    "@types/express": "npm:*"
+  checksum: 10c0/aed716fdc0bc8c5bfe6689bfe6569b6743b64be795140e80cab169bfe43f687027880b7fc401fca98f820dd464ad5986093ec322d865116eb31ce29a3361c469
   languageName: node
   linkType: hard
 
@@ -9026,6 +9099,16 @@ __metadata:
     "@types/node": "npm:*"
     "@types/send": "npm:*"
   checksum: 10c0/26ec864d3a626ea627f8b09c122b623499d2221bbf2f470127f4c9ebfe92bd8a6bb5157001372d4c4bd0dd37a1691620217d9dc4df5aa8f779f3fd996b1c60ae
+  languageName: node
+  linkType: hard
+
+"@types/serve-static@npm:^2":
+  version: 2.2.0
+  resolution: "@types/serve-static@npm:2.2.0"
+  dependencies:
+    "@types/http-errors": "npm:*"
+    "@types/node": "npm:*"
+  checksum: 10c0/a3c6126bdbf9685e6c7dc03ad34639666eff32754e912adeed9643bf3dd3aa0ff043002a7f69039306e310d233eb8e160c59308f95b0a619f32366bbc48ee094
   languageName: node
   linkType: hard
 
@@ -11834,6 +11917,19 @@ __metadata:
   languageName: node
   linkType: hard
 
+"form-data@npm:^4.0.2":
+  version: 4.0.7
+  resolution: "form-data@npm:4.0.7"
+  dependencies:
+    asynckit: "npm:^0.4.0"
+    combined-stream: "npm:^1.0.8"
+    es-set-tostringtag: "npm:^2.1.0"
+    hasown: "npm:^2.0.4"
+    mime-types: "npm:^2.1.35"
+  checksum: 10c0/602389fbafbd6375ca67970d29869b2c2a5624e4329d65e59d62d5e8d5d5ff2752694c8ad4ffdb768cf7110b0eee95c6c181d907b7d58a94151db93229d0efdb
+  languageName: node
+  linkType: hard
+
 "forwarded@npm:0.2.0":
   version: 0.2.0
   resolution: "forwarded@npm:0.2.0"
@@ -12266,6 +12362,15 @@ __metadata:
   dependencies:
     function-bind: "npm:^1.1.2"
   checksum: 10c0/3769d434703b8ac66b209a4cca0737519925bbdb61dd887f93a16372b14694c63ff4e797686d87c90f08168e81082248b9b028bad60d4da9e0d1148766f56eb9
+  languageName: node
+  linkType: hard
+
+"hasown@npm:^2.0.4":
+  version: 2.0.4
+  resolution: "hasown@npm:2.0.4"
+  dependencies:
+    function-bind: "npm:^1.1.2"
+  checksum: 10c0/2d8de939e270b70618f8cebb69746620db10617dbb495bc66ddad326955ea24d3ca4af133aff3eb7c1853e0218f867bc2b050ec26fe02e3aea58f880ffc5e506
   languageName: node
   linkType: hard
 
@@ -13924,6 +14029,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"luxon@npm:^3.5.0":
+  version: 3.7.2
+  resolution: "luxon@npm:3.7.2"
+  checksum: 10c0/ed8f0f637826c08c343a29dd478b00628be93bba6f068417b1d8896b61cb61c6deacbe1df1e057dbd9298334044afa150f9aaabbeb3181418ac8520acfdc2ae2
+  languageName: node
+  linkType: hard
+
 "magic-string@npm:0.30.5":
   version: 0.30.5
   resolution: "magic-string@npm:0.30.5"
@@ -14095,6 +14207,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "medusa-store@workspace:."
   dependencies:
+    "@lambdacurry/medusa-product-reviews": "npm:1.3.0"
     "@medusajs/admin-sdk": "npm:2.8.8"
     "@medusajs/cli": "npm:2.8.8"
     "@medusajs/framework": "npm:2.8.8"
@@ -14201,7 +14314,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"mime-types@npm:^2.1.12, mime-types@npm:~2.1.24, mime-types@npm:~2.1.34":
+"mime-types@npm:^2.1.12, mime-types@npm:^2.1.35, mime-types@npm:~2.1.24, mime-types@npm:~2.1.34":
   version: 2.1.35
   resolution: "mime-types@npm:2.1.35"
   dependencies:
@@ -18059,6 +18172,13 @@ __metadata:
   peerDependencies:
     zod: ^3.25.0
   checksum: 10c0/37e83266755f798cf7f0437441ad72657882afae36e451177e9ae6ba555d211aa80b4f5d9dfbb08839ddb5538b94325499f0445aae923e09c0f7d9f472868c85
+  languageName: node
+  linkType: hard
+
+"zod@npm:3.22.4":
+  version: 3.22.4
+  resolution: "zod@npm:3.22.4"
+  checksum: 10c0/7578ab283dac0eee66a0ad0fc4a7f28c43e6745aadb3a529f59a4b851aa10872b3890398b3160f257f4b6817b4ce643debdda4fb21a2c040adda7862cab0a587
   languageName: node
   linkType: hard
 

@@ -28,6 +28,31 @@ async function requireCodVerification(req: MedusaRequest, res: MedusaResponse, n
  */
 export default defineMiddlewares({
   routes: [
+    // Staff can inspect the plugin's store responses during the pilot.
+    {
+      method: ["GET", "HEAD"],
+      matcher: "/store/product-reviews",
+      middlewares: [authenticate("user", ["bearer"])],
+    },
+    {
+      method: ["GET", "HEAD"],
+      matcher: "/store/product-review-stats",
+      middlewares: [authenticate("user", ["bearer"])],
+    },
+    {
+      method: ["POST"],
+      // Run ahead of the plugin's exact-route validators and upload parser.
+      matcher: "/store/product-reviews(/uploads)?",
+      bodyParser: false,
+      middlewares: [(_req, res) => {
+        res.status(404).json({ message: "Use a review invitation to submit a review." });
+      }],
+    },
+    {
+      method: ["POST"],
+      matcher: "/reviews",
+      bodyParser: { sizeLimit: "12kb" },
+    },
     {
       method: ["POST"],
       matcher: "/store/carts/:id/complete",
