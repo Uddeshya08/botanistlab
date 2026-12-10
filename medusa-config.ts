@@ -2,6 +2,7 @@ import {
   loadEnv,
   defineConfig,
   ContainerRegistrationKeys,
+  DEFAULT_STORE_RESTRICTED_FIELDS,
 } from "@medusajs/framework/utils";
 import { Modules } from "@medusajs/framework/utils";
 loadEnv(process.env.NODE_ENV || "development", process.cwd());
@@ -63,6 +64,10 @@ module.exports = defineConfig({
         process.env.STORE_CORS,
         process.env.ADMIN_CORS,
       ].filter(Boolean).join(",")),
+      // Keep pending reviews and reviewer details out of Store API relation expansions.
+      restrictedFields: {
+        store: [...DEFAULT_STORE_RESTRICTED_FIELDS, "product_review", "product_reviews", "product_review_stats"],
+      },
       jwtSecret: process.env.JWT_SECRET || "supersecret",
       cookieSecret: process.env.COOKIE_SECRET || "supersecret",
       authMethodsPerActor: {
