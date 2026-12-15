@@ -56,7 +56,7 @@ services:
     environment:
       DELHIVERY_TRACKING_SYNC_ENABLED: "true"
       PRODUCT_REVIEW_INVITATIONS_ENABLED: "true"
-      PRODUCT_REVIEWS_PUBLIC_ORIGIN: "https://app.jardinbotanica.com"
+      PRODUCT_REVIEWS_PUBLIC_ORIGIN: "https://www.jardinbotanica.com"
       META_CAPI_ENABLED: "true"
       META_CAPI_BROWSER_EVENTS_ENABLED: "true"
       META_CAPI_COD_PURCHASE: "order_placed"

@@ -27,7 +27,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse): Promise<voi
   }
 
   const { token, expiresAt } = createReviewInvitation(item.data);
-  const link = new URL("/reviews", process.env.PRODUCT_REVIEWS_PUBLIC_ORIGIN || "http://localhost:9000");
+  const link = new URL("/reviews", process.env.PRODUCT_REVIEWS_PUBLIC_ORIGIN || "https://www.jardinbotanica.com");
   link.hash = token;
   res.status(201).json({
     review_url: link.toString(),

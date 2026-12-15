@@ -28,6 +28,7 @@ async function requireCodVerification(req: MedusaRequest, res: MedusaResponse, n
  */
 export default defineMiddlewares({
   routes: [
+    { method: ["GET"], matcher: "/store/custom/orders/:id/review-links", middlewares: [authenticate("customer", ["session", "bearer"])] },
     // Staff can inspect the plugin's store responses during the pilot.
     {
       method: ["GET", "HEAD"],

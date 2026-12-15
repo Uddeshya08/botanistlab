@@ -40,4 +40,6 @@ The pilot does not send emails or show reviews on the storefront. Approving a re
 
 ## Deployment
 
-The production stack enables `PRODUCT_REVIEW_INVITATIONS_ENABLED` and uses `https://app.jardinbotanica.com` for invitation links. The backend container applies only the plugin’s migrations before starting Medusa. It uses the existing `JWT_SECRET` to sign links. Set `PRODUCT_REVIEW_INVITATIONS_ENABLED=false` on the service to pause issuing and accepting invitations while keeping saved reviews available to staff.
+The production stack enables `PRODUCT_REVIEW_INVITATIONS_ENABLED` and uses `https://www.jardinbotanica.com/reviews` for invitation links. The backend container applies only the plugin’s migrations before starting Medusa. It uses the existing `JWT_SECRET` to sign links. Set `PRODUCT_REVIEW_INVITATIONS_ENABLED=false` on the service to pause issuing and accepting invitations while keeping saved reviews available to staff.
+
+The storefront hosts the themed review form and proxies submissions to the backend. Existing backend invitation links redirect to the storefront, preserving the token fragment. Authenticated account orders and order details offer review links only for delivered, unreviewed items owned by that customer. Deploy both repositories for this change.
