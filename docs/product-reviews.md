@@ -10,6 +10,13 @@ Medusa records delivery → Staff creates and emails the link manually
 
 ## Send a test invitation from PowerShell
 
+For manual emails, open an order in Medusa Admin and find **Product review invitations**.
+Click **Generate review link** beside an item, then **Copy review link** and paste
+the full link into your email to the displayed recipient. The backend checks
+delivery and existing reviews before issuing a link. If clipboard access is
+unavailable, select the displayed URL and copy it manually. No email is sent by
+these buttons.
+
 Pick an item from an order whose full item quantity is marked delivered in Medusa. Use Medusa’s `order_…` ID, rather than the order number shown to customers.
 
 ```powershell
