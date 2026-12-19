@@ -11,6 +11,16 @@ export async function migrateProductReviews(): Promise<void> {
   const database = loadDatabaseConfig("product_review", {
     database: { clientUrl: process.env.DATABASE_URL },
   });
+  // Medusa's standalone module config assumes SSL for non-localhost URLs,
+  // overriding pg's PGSSLMODE setting. Respect an explicit non-SSL deployment.
+  const sslMode = new URL(process.env.DATABASE_URL).searchParams.get("sslmode")
+    ?? process.env.PGSSLMODE;
+  if (sslMode?.toLowerCase() === "disable") {
+    database.driverOptions = {
+      ...database.driverOptions,
+      connection: { ...database.driverOptions?.connection, ssl: false },
+    };
+  }
   const orm = await mikroOrmCreateConnection(database, [], migrationsPath);
   try {
     // The module convenience runner logs migration failures without rethrowing.

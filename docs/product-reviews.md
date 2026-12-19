@@ -60,3 +60,7 @@ If logs report `relation "public.product_review" does not exist`, the review
 schema is missing. After deploying the corrected runner, check startup logs for
 `Product review schema verified`. If migration fails, inspect that exception;
 do not mark migrations as applied or remove migration history to bypass it.
+
+For PostgreSQL servers without SSL, configure `PGSSLMODE=disable` in the existing
+Docker secret (or `sslmode=disable` in `DATABASE_URL`). The review migration
+runner honors that explicit setting. SSL is not disabled by default.
