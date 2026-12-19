@@ -50,3 +50,13 @@ The pilot does not send emails or show reviews on the storefront. Approving a re
 The production stack enables `PRODUCT_REVIEW_INVITATIONS_ENABLED` and uses `https://www.jardinbotanica.com/reviews` for invitation links. The backend container applies only the plugin’s migrations before starting Medusa. It uses the existing `JWT_SECRET` to sign links. Set `PRODUCT_REVIEW_INVITATIONS_ENABLED=false` on the service to pause issuing and accepting invitations while keeping saved reviews available to staff.
 
 The storefront hosts the themed review form and proxies submissions to the backend. Existing backend invitation links redirect to the storefront, preserving the token fragment. Authenticated account orders and order details offer review links only for delivered, unreviewed items owned by that customer. Deploy both repositories for this change.
+
+The startup migration runner uses only the review plugin's migration directory
+and verifies its four tables in the configured schema. Migration errors fail the
+startup check instead of being logged as a successful run. It does not run other
+modules' migrations or repair migration history automatically.
+
+If logs report `relation "public.product_review" does not exist`, the review
+schema is missing. After deploying the corrected runner, check startup logs for
+`Product review schema verified`. If migration fails, inspect that exception;
+do not mark migrations as applied or remove migration history to bypass it.

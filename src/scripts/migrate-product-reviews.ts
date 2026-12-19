@@ -1,21 +1,38 @@
-import { MedusaModule } from "@medusajs/framework/modules-sdk";
+import { loadDatabaseConfig, mikroOrmCreateConnection } from "@medusajs/framework/utils";
 import { dirname, join } from "node:path";
 
-async function migrateProductReviews(): Promise<void> {
+export async function migrateProductReviews(): Promise<void> {
   if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required to migrate product reviews.");
 
-  // Only the plugin's own migrations are applied during this rollout.
-  await MedusaModule.migrateUp({
-    moduleKey: "product_review",
-    modulePath: join(
-      dirname(require.resolve("@lambdacurry/medusa-product-reviews/package.json")),
-      ".medusa/server/src/modules/product-review"
-    ),
-    options: { database: { clientUrl: process.env.DATABASE_URL } },
+  const migrationsPath = join(
+    dirname(require.resolve("@lambdacurry/medusa-product-reviews/package.json")),
+    ".medusa/server/src/modules/product-review/migrations"
+  );
+  const database = loadDatabaseConfig("product_review", {
+    database: { clientUrl: process.env.DATABASE_URL },
   });
+  const orm = await mikroOrmCreateConnection(database, [], migrationsPath);
+  try {
+    // The module convenience runner logs migration failures without rethrowing.
+    // Use the migrator directly so a failed migration cannot look successful.
+    const applied = await orm.getMigrator().up();
+    const schema = database.schema || "public";
+    for (const table of ["product_review", "product_review_image", "product_review_response", "product_review_stats"]) {
+      const qualifiedName = [schema, table].map((part) => `"${part.replace(/"/g, '""')}"`).join(".");
+      const rows = await orm.em.getConnection().execute<{ table_name: string | null }[]>(
+        "select to_regclass(?) as table_name", [qualifiedName]
+      );
+      if (!rows[0]?.table_name) {
+        throw new Error(`Review schema verification failed: ${schema}.${table} is missing. Check review migration history before retrying.`);
+      }
+    }
+    console.info(`Product review schema verified (${applied.length} migrations applied).`);
+  } finally {
+    await orm.close(true);
+  }
 }
 
-migrateProductReviews().then(
+if (require.main === module) migrateProductReviews().then(
   () => process.exit(0),
   (error) => {
     console.error("Product review migrations failed:", error.message);
