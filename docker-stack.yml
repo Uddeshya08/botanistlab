@@ -13,6 +13,7 @@ services:
       - AUTH_CORS
       - REDIS_URL
       - JWT_SECRET
+      - PRODUCT_REVIEW_SIGNING_SECRET
       - COOKIE_SECRET
       - MEDUSA_ADMIN_ONBOARDING_NEXTJS_DIRECTORY
       - DATABASE_URL
@@ -122,6 +123,8 @@ secrets:
   REDIS_URL:
     external: true
   JWT_SECRET:
+    external: true
+  PRODUCT_REVIEW_SIGNING_SECRET:
     external: true
   COOKIE_SECRET:
     external: true

@@ -47,7 +47,7 @@ The pilot does not send emails or show reviews on the storefront. Approving a re
 
 ## Deployment
 
-The production stack enables `PRODUCT_REVIEW_INVITATIONS_ENABLED` and uses `https://www.jardinbotanica.com/reviews` for invitation links. The backend container applies only the plugin’s migrations before starting Medusa. It uses the existing `JWT_SECRET` to sign links. Set `PRODUCT_REVIEW_INVITATIONS_ENABLED=false` on the service to pause issuing and accepting invitations while keeping saved reviews available to staff.
+The production stack enables `PRODUCT_REVIEW_INVITATIONS_ENABLED` and uses `https://www.jardinbotanica.com/reviews` for invitation links. The backend container applies only the plugin’s migrations before starting Medusa. It uses `PRODUCT_REVIEW_SIGNING_SECRET` to sign links, with compatibility for existing non-placeholder `JWT_SECRET` configurations. Set `PRODUCT_REVIEW_INVITATIONS_ENABLED=false` on the service to pause issuing and accepting invitations while keeping saved reviews available to staff.
 
 The storefront hosts the themed review form and proxies submissions to the backend. Existing backend invitation links redirect to the storefront, preserving the token fragment. Authenticated account orders and order details offer review links only for delivered, unreviewed items owned by that customer. Deploy both repositories for this change.
 
@@ -64,3 +64,17 @@ do not mark migrations as applied or remove migration history to bypass it.
 For PostgreSQL servers without SSL, configure `PGSSLMODE=disable` in the existing
 Docker secret (or `sslmode=disable` in `DATABASE_URL`). The review migration
 runner honors that explicit setting. SSL is not disabled by default.
+
+Production uses the external `PGSSLMODE_DISABLE` secret, mounted as `PGSSLMODE`.
+Review invitation signing uses `PRODUCT_REVIEW_SIGNING_SECRET` independently of
+authentication. Before deploying the stack for the first time with this secret,
+create it on the Swarm manager:
+
+```sh
+openssl rand -hex 32 | docker secret create PRODUCT_REVIEW_SIGNING_SECRET -
+```
+
+Keep this secret stable: replacing it invalidates previously issued review
+links. If no dedicated secret is configured, existing installations can still
+use their configured non-placeholder `JWT_SECRET`. The authentication secret
+does not need to change when enabling dedicated review signing.

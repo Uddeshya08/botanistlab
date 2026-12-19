@@ -30,9 +30,13 @@ export function reviewInvitationsEnabled(): boolean {
 }
 
 function signature(payload: string): Buffer {
-  const secret = process.env.JWT_SECRET;
+  const dedicatedSecret = process.env.PRODUCT_REVIEW_SIGNING_SECRET;
+  if (dedicatedSecret !== undefined && dedicatedSecret.trim().length < 32) {
+    throw new Error("PRODUCT_REVIEW_SIGNING_SECRET must contain at least 32 characters.");
+  }
+  const secret = dedicatedSecret ?? process.env.JWT_SECRET;
   if (!secret || secret === "supersecret") {
-    throw new Error("A configured JWT_SECRET is required for review invitations.");
+    throw new Error("Configure PRODUCT_REVIEW_SIGNING_SECRET to generate review invitations.");
   }
   return createHmac("sha256", secret).update("jardin-product-review:v1:").update(payload).digest();
 }
