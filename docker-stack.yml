@@ -133,6 +133,7 @@ secrets:
     external: true
   PGSSLMODE:
     external: true
+    name: PGSSLMODE_DISABLE
   NODE_ENV:
     external: true
   RAZORPAY_ID:
